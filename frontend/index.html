@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>StarForge — Telegram Stars &amp; Premium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M12 2.2l2.92 6.18 6.82.86-5.02 4.71 1.29 6.75L12 17.38 5.99 20.7l1.29-6.75-5.02-4.71 6.82-.86L12 2.2z"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-name">StarForge</h1>
+          <p class="brand-sub" id="user-handle">Telegram Stars &amp; Premium</p>
+        </div>
+      </div>
+      <div class="wallet-chip" id="wallet-chip">
+        <span class="wallet-label">Баланс</span>
+        <span class="wallet-value" id="header-balance">$0.00</span>
+      </div>
+    </header>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <main class="content">
+      <!-- Stars Tab -->
+      <section class="panel" id="panel-stars" data-panel="stars">
+        <div class="panel-head">
+          <h2>Купить Telegram Stars</h2>
+          <p class="muted" id="stars-rate-line">Моментальный расчёт · 100 Stars = $1.95</p>
+        </div>
+
+        <div class="card">
+          <label class="field-label" for="stars-recipient">Получатель</label>
+          <div class="input-prefix">
+            <span>@</span>
+            <input id="stars-recipient" type="text" placeholder="username" autocomplete="off" spellcheck="false" maxlength="32">
+          </div>
+
+          <div class="field-row">
+            <label class="field-label" for="stars-custom">Пакет Stars</label>
+            <span class="hint-mono" id="stars-qty-label">500 Stars</span>
+          </div>
+          <div class="preset-grid" id="stars-presets"></div>
+
+          <input id="stars-custom" class="input-plain mono" type="number" min="50" max="50000" step="50" value="500" aria-label="Своё количество Stars">
+
+          <div class="promo-row">
+            <input id="stars-promo" class="input-plain mono" type="text" placeholder="Промокод (например START10)" maxlength="24">
+            <button type="button" class="btn-secondary" id="stars-apply-promo">Применить</button>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-line">
+            <span>Стоимость</span>
+            <span class="mono" id="stars-gross">$9.75</span>
+          </div>
+          <div class="summary-line discount-line" id="stars-discount-row" hidden>
+            <span id="stars-discount-label">Скидка</span>
+            <span class="mono ok-text" id="stars-discount">-$0.00</span>
+          </div>
+          <div class="summary-total">
+            <span>К оплате</span>
+            <div class="total-right">
+              <strong class="mono" id="stars-total">$9.75</strong>
+              <span class="muted mono" id="stars-rub">≈ 926 ₽</span>
+            </div>
+          </div>
+
+          <div class="pay-methods" role="radiogroup" aria-label="Способ оплаты">
+            <button type="button" class="method active" data-pay="balance" data-scope="stars">С баланса</button>
+            <button type="button" class="method" data-pay="cryptobot" data-scope="stars">CryptoBot USDT</button>
+          </div>
+
+          <button type="button" class="btn-primary" id="stars-buy-btn">Оплатить заказ</button>
+        </div>
+
+        <div class="meta-strip">
+          <div>
+            <span class="meta-k">Зачисление</span>
+            <span class="meta-v">1–5 минут</span>
+          </div>
+          <div>
+            <span class="meta-k">Без входа</span>
+            <span class="meta-v">Только @username</span>
+          </div>
+          <div>
+            <span class="meta-k">Защита</span>
+            <span class="meta-v">Автовозврат</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Premium Tab -->
+      <section class="panel" id="panel-premium" data-panel="premium" hidden>
+        <div class="panel-head">
+          <h2>Telegram Premium</h2>
+          <p class="muted">Официальная подарочная подписка по @username</p>
+        </div>
+
+        <div class="tier-list" id="premium-tiers"></div>
+
+        <div class="card">
+          <label class="field-label" for="premium-recipient">Кому подарить</label>
+          <div class="input-prefix">
+            <span>@</span>
+            <input id="premium-recipient" type="text" placeholder="username" autocomplete="off" spellcheck="false" maxlength="32">
+          </div>
+
+          <div class="promo-row">
+            <input id="premium-promo" class="input-plain mono" type="text" placeholder="Промокод (например VIP15)" maxlength="24">
+            <button type="button" class="btn-secondary" id="premium-apply-promo">Применить</button>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-line">
+            <span id="premium-plan-name">Premium · 6 месяцев</span>
+            <span class="mono" id="premium-gross">$18.90</span>
+          </div>
+          <div class="summary-line discount-line" id="premium-discount-row" hidden>
+            <span id="premium-discount-label">Скидка</span>
+            <span class="mono ok-text" id="premium-discount">-$0.00</span>
+          </div>
+          <div class="summary-total">
+            <span>К оплате</span>
+            <div class="total-right">
+              <strong class="mono" id="premium-total">$18.90</strong>
+              <span class="muted mono" id="premium-rub">≈ 1 796 ₽</span>
+            </div>
+          </div>
+
+          <div class="pay-methods" role="radiogroup" aria-label="Способ оплаты Premium">
+            <button type="button" class="method active" data-pay="balance" data-scope="premium">С баланса</button>
+            <button type="button" class="method" data-pay="cryptobot" data-scope="premium">CryptoBot USDT</button>
+          </div>
+
+          <button type="button" class="btn-primary" id="premium-buy-btn">Оформить подписку</button>
+        </div>
+
+        <div class="card perks-card">
+          <h3>Что входит в подписку</h3>
+          <ul class="perks-list">
+            <li>Удвоенные лимиты каналов, папок и загрузок до 4 ГБ</li>
+            <li>Расшифровка голосовых и видеосообщений в текст</li>
+            <li>Перевод чатов на лету и приоритетная скорость загрузки</li>
+            <li>Скрытие рекламы в публичных каналах и кастомные эмодзи</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Referrals & Wallet Tab -->
+      <section class="panel" id="panel-referrals" data-panel="referrals" hidden>
+        <div class="panel-head">
+          <h2>Кошелёк и партнёрка</h2>
+          <p class="muted" id="ref-subline">Получайте 5% с каждой оплаченной покупки друга</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-k">Основной баланс</span>
+            <strong class="stat-v mono" id="ref-balance">$0.00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-k">Партнёрский бонус</span>
+            <strong class="stat-v mono gold-text" id="ref-earnings">$0.00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-k">Приглашено друзей</span>
+            <strong class="stat-v mono" id="ref-count">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-k">Ваша ставка</span>
+            <strong class="stat-v mono" id="ref-percent">5%</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <label class="field-label" for="topup-amount">Пополнить через CryptoBot (USDT)</label>
+          <div class="promo-row">
+            <input id="topup-amount" class="input-plain mono" type="number" min="1" max="5000" step="1" value="25">
+            <button type="button" class="btn-secondary" id="topup-btn">Создать счёт</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <label class="field-label" for="ref-link">Ваша реферальная ссылка</label>
+          <div class="copy-box">
+            <input id="ref-link" class="input-plain mono" type="text" readonly value="https://t.me/starforge_shop_bot">
+            <button type="button" class="btn-secondary" id="copy-ref-btn">Копировать</button>
+          </div>
+          <button type="button" class="btn-primary spaced" id="withdraw-ref-btn">Перевести бонусы на баланс</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>История начислений</h3>
+          </div>
+          <div id="ref-payouts" class="row-list"></div>
+        </div>
+      </section>
+
+      <!-- Orders Tab -->
+      <section class="panel" id="panel-orders" data-panel="orders" hidden>
+        <div class="panel-head">
+          <h2>Мои заказы</h2>
+          <p class="muted">История покупок Stars и Telegram Premium</p>
+        </div>
+        <div id="orders-list" class="row-list"></div>
+      </section>
+
+      <!-- Admin Tab -->
+      <section class="panel" id="panel-admin" data-panel="admin" hidden>
+        <div class="panel-head">
+          <h2>Панель администратора</h2>
+          <p class="muted">Управление заказами, ценами, промокодами и балансами</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-k">Выручка</span>
+            <strong class="stat-v mono gold-text" id="adm-revenue">$0.00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-k">Пользователей</span>
+            <strong class="stat-v mono" id="adm-users">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-k">В ожидании</span>
+            <strong class="stat-v mono" id="adm-pending">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-k">Выполнено</span>
+            <strong class="stat-v mono ok-text" id="adm-fulfilled">0</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Очередь заказов</h3>
+          <div id="adm-orders" class="row-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Изменить баланс пользователя</h3>
+          <div class="form-grid">
+            <input id="adm-bal-id" class="input-plain mono" type="text" placeholder="tg_id или @username">
+            <input id="adm-bal-amount" class="input-plain mono" type="number" step="0.5" placeholder="Сумма USDT (+10 / -5)">
+          </div>
+          <div class="promo-row spaced-sm">
+            <select id="adm-bal-mode" class="input-plain" aria-label="Режим изменения баланса">
+              <option value="delta">Прибавить / списать</option>
+              <option value="set">Установить точный баланс</option>
+            </select>
+            <button type="button" class="btn-primary btn-inline" id="adm-bal-btn">Применить</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Цены и ставка партнёрки</h3>
+          <div class="form-grid">
+            <label class="mini-field">
+              <span>Цена 1 Star ($)</span>
+              <input id="adm-price-star" class="input-plain mono" type="number" step="0.0005">
+            </label>
+            <label class="mini-field">
+              <span>Рефералка (%)</span>
+              <input id="adm-price-ref" class="input-plain mono" type="number" min="0" max="30">
+            </label>
+            <label class="mini-field">
+              <span>Premium 3 мес ($)</span>
+              <input id="adm-price-p3" class="input-plain mono" type="number" step="0.1">
+            </label>
+            <label class="mini-field">
+              <span>Premium 6 мес ($)</span>
+              <input id="adm-price-p6" class="input-plain mono" type="number" step="0.1">
+            </label>
+            <label class="mini-field">
+              <span>Premium 12 мес ($)</span>
+              <input id="adm-price-p12" class="input-plain mono" type="number" step="0.1">
+            </label>
+            <label class="mini-field">
+              <span>Курс USD/RUB</span>
+              <input id="adm-price-rub" class="input-plain mono" type="number" step="0.5">
+            </label>
+          </div>
+          <button type="button" class="btn-secondary spaced-sm full" id="adm-save-pricing">Сохранить цены</button>
+        </div>
+
+        <div class="card">
+          <h3>Промокоды</h3>
+          <div class="form-grid-3">
+            <input id="adm-promo-code" class="input-plain mono" type="text" placeholder="КОД">
+            <input id="adm-promo-pct" class="input-plain mono" type="number" min="1" max="50" placeholder="%">
+            <input id="adm-promo-max" class="input-plain mono" type="number" min="1" placeholder="Лимит">
+          </div>
+          <button type="button" class="btn-secondary spaced-sm full" id="adm-add-promo">Создать промокод</button>
+          <div id="adm-promos" class="row-list spaced-sm"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="Навигация">
+      <button type="button" class="tab active" data-tab="stars">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.2.8-4.5 4.3 1.1 6.2L12 17l-5.5 2.9 1.1-6.2-4.5-4.3 6.2-.8L12 3z"/></svg>
+        <span>Звёзды</span>
+      </button>
+      <button type="button" class="tab" data-tab="premium">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 4h12l3 5-9 11L3 9l3-5z"/><path d="M3 9h18"/></svg>
+        <span>Premium</span>
+      </button>
+      <button type="button" class="tab" data-tab="referrals">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M17 11v6M14 14h6"/></svg>
+        <span>Рефералы</span>
+      </button>
+      <button type="button" class="tab" data-tab="orders">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+        <span>Заказы</span>
+      </button>
+      <button type="button" class="tab" id="tab-admin-btn" data-tab="admin" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/></svg>
+        <span>Админ</span>
+      </button>
+    </nav>
+  </div>
+</body>
+</html>
